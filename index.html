@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get Coins v6</title>
+
+<style>
+body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,Arial;
+    background:#fff;
+    color:#111;
+}
+
+/* HEADER */
+.header{
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+    font-weight:700;
+}
+
+/* PROMO */
+.promo{
+    padding:0 15px;
+    font-size:14px;
+}
+.promo span{
+    color:#ff2d55;
+    font-weight:bold;
+}
+
+/* INPUT */
+.inputBox{
+    padding:15px;
+}
+.inputBox input{
+    width:100%;
+    padding:12px;
+    border:none;
+    background:#f2f2f2;
+    border-radius:10px;
+}
+
+/* WALLET */
+.wallet{
+    padding:0 15px;
+    font-weight:bold;
+}
+
+/* GRID */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+    padding:15px;
+}
+
+.card{
+    background:#f4f4f4;
+    padding:16px;
+    border-radius:14px;
+    text-align:center;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.card.selected{
+    border:2px solid #ff2d55;
+    background:#ffe3ef;
+}
+
+/* INFO */
+.rewards{
+    margin:10px 15px;
+    padding:12px;
+    background:#fafafa;
+    border-radius:12px;
+    font-size:13px;
+}
+
+.shortcuts{
+    margin:10px 15px;
+    font-size:12px;
+    color:#777;
+}
+
+/* PAYMENT */
+.payment{
+    display:flex;
+    gap:12px;
+    padding:15px;
+}
+.payment img{
+    height:18px;
+}
+
+/* CUSTOM */
+#customBox{
+    display:none;
+    margin:0 15px 15px;
+}
+#customBox input{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#f2f2f2;
+}
+
+/* BUTTON */
+.bottom{
+    position:fixed;
+    bottom:70px;
+    left:0;
+    right:0;
+    padding:0 14px;
+}
+
+.btn{
+    width:100%;
+    padding:16px;
+    border:none;
+    border-radius:18px;
+    background:#ff2d55;
+    color:#fff;
+    font-weight:bold;
+    box-shadow:0 10px 25px rgba(255,45,85,0.25);
+}
+
+/* ================= LOADING ================= */
+
+#loading{
+    position:fixed;
+    inset:0;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+
+#loading::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:rgba(255,255,255,0.35);
+    backdrop-filter:blur(10px);
+}
+
+.box{
+    position:relative;
+    width:280px;
+    padding:22px;
+    background:#fff;
+    border-radius:18px;
+    box-shadow:0 25px 60px rgba(0,0,0,0.25);
+    text-align:center;
+}
+
+.glowWrap{
+    position:relative;
+    width:100px;
+    height:100px;
+    margin:0 auto 15px;
+}
+
+.glow{
+    position:absolute;
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    filter:blur(18px);
+    animation:pulse 1.2s infinite alternate;
+}
+
+.blue{background:rgba(0,200,255,0.7);left:0;}
+.pink{background:rgba(255,0,180,0.7);right:0;}
+
+@keyframes pulse{
+    from{transform:scale(0.9);}
+    to{transform:scale(1.2);}
+}
+
+.title{
+    font-size:15px;
+    font-weight:600;
+    color:#444;
+}
+
+.subtitle{
+    font-size:13px;
+    color:#777;
+    margin-top:5px;
+}
+
+.timer{
+    margin-top:10px;
+    font-family:monospace;
+    color:#999;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <div>Get coins</div>
+    <div>❓</div>
+</div>
+
+<div class="promo">
+    Recharge: <span>Save up to 25%</span>
+</div>
+
+<div class="inputBox">
+    <input placeholder="Enter username...">
+</div>
+
+<div class="wallet">
+    Wallet: $<span id="wallet">0.00</span>
+</div>
+
+<div class="grid">
+
+    <div class="card selected" onclick="select(this,30,0.29)">🪙 30</div>
+    <div class="card" onclick="select(this,350,3.5)">🪙 350</div>
+    <div class="card" onclick="select(this,700,7)">🪙 700</div>
+    <div class="card" onclick="select(this,1400,14)">🪙 1400</div>
+    <div class="card" onclick="select(this,3500,35)">🪙 3500</div>
+    <div class="card" onclick="toggleCustom()">🪙 Custom</div>
+
+</div>
+
+<div id="customBox">
+    <input id="customInput" type="number" placeholder="Enter custom coins">
+</div>
+
+<div class="rewards">🎁 Rewards after recharge</div>
+<div class="shortcuts">Fast • Secure • Mobile optimized</div>
+
+<div class="payment">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/4/41/Visa_Logo.png">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/0/04/Mastercard-logo.png">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg">
+</div>
+
+<div class="bottom">
+    <button class="btn" onclick="recharge()">Recharge</button>
+</div>
+
+<!-- LOADING -->
+<div id="loading">
+
+    <div class="box">
+
+        <div class="glowWrap">
+            <div class="glow blue"></div>
+            <div class="glow pink"></div>
+        </div>
+
+        <div class="title">Processing your payment</div>
+        <div class="subtitle">This could take a few seconds</div>
+        <div class="timer" id="timer">00:03</div>
+
+    </div>
+
+</div>
+
+<script>
+
+let coins=30;
+let price=0.29;
+let wallet=parseFloat(localStorage.getItem("wallet"))||0;
+let isCustom=false;
+
+document.getElementById("wallet").innerText=wallet.toFixed(2);
+
+/* SELECT */
+function select(el,c,p){
+    document.querySelectorAll(".card").forEach(x=>x.classList.remove("selected"));
+    el.classList.add("selected");
+    coins=c;
+    price=p;
+    isCustom=false;
+}
+
+/* CUSTOM */
+function toggleCustom(){
+    let box=document.getElementById("customBox");
+    box.style.display = box.style.display==="block" ? "none" : "block";
+    isCustom=true;
+}
+
+/* RECHARGE */
+function recharge(){
+
+    if(isCustom){
+        let val=parseInt(document.getElementById("customInput").value||0);
+
+        if(val<=0){
+            alert("Insert valid amount");
+            return;
+        }
+
+        coins=val;
+        price=val/100;
+    }
+
+    document.getElementById("loading").style.display="flex";
+
+    let t=3;
+
+    let timer=setInterval(()=>{
+
+        t--;
+        document.getElementById("timer").innerText="00:0"+t;
+
+        if(t<=0){
+            clearInterval(timer);
+
+            document.getElementById("loading").style.display="none";
+
+            wallet+=price;
+            localStorage.setItem("wallet",wallet);
+            document.getElementById("wallet").innerText=wallet.toFixed(2);
+
+            alert("Success: "+coins+" coins purchased");
+        }
+
+    },1000);
+}
+
+</script>
+
+</body>
+</html>
